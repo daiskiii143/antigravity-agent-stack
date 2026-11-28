@@ -15,7 +15,7 @@ mkdir -p "$HOME/.gemini/config/templates"
 mkdir -p ".agents/skills"
 mkdir -p ".agents/rules"
 
-for s in subagent-orchestrator anti-hallucination-gate project-brain-init lesson-learned parallel-swarm; do
+for s in subagent-orchestrator anti-hallucination-gate project-brain-init lesson-learned parallel-swarm anti-slop-110; do
   if [ -d "skills/$s" ]; then
     cp -R "skills/$s" "$HOME/.gemini/config/skills/"
     cp -R "skills/$s" ".agents/skills/"
