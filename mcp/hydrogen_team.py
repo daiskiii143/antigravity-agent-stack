@@ -1,6 +1,7 @@
 """
 Hydrogen MCP Subagent Team
 Provides fast, cost-efficient delegated subagents using FastMCP and OpenRouter free models.
+Supports flexible model overrides via environment variables.
 """
 
 import ast
@@ -13,11 +14,11 @@ from openai import OpenAI
 # Initialize FastMCP server
 mcp = FastMCP("HydrogenSubAgentTeam")
 
-# Model slugs and fallbacks
-FALLBACK_MODEL = "openrouter/free"
-DEEP_CODING_PRIMARY = "deepseek/deepseek-chat-v3-0324:free"
-REVIEW_PRIMARY = "nvidia/nemotron-3-ultra-super-49b-a12b:free"
-DRAFT_PRIMARY = "baidu/ernie-5.5-flash-preview:free"
+# Model configuration with environment variable overrides and free defaults
+FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", "openrouter/free")
+CODING_MODEL = os.getenv("CODING_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
+REVIEW_MODEL = os.getenv("REVIEW_MODEL", "nvidia/nemotron-3.5-super-vl:free")
+FAST_MODEL = os.getenv("FAST_MODEL", "baidu/ernie-5.5-flash-preview:free")
 
 
 def get_client() -> OpenAI:
@@ -49,7 +50,7 @@ def call_openrouter(messages: list, primary_model: str, max_tokens: int = 4096) 
                 return content
         except Exception as e:
             if model == FALLBACK_MODEL:
-                raise RuntimeError(f"OpenRouter request failed for primary and fallback: {e}")
+                raise RuntimeError(f"OpenRouter request failed for primary ({primary_model}) and fallback ({FALLBACK_MODEL}): {e}")
             # If primary model fails or hits rate limits, proceed to fallback
             continue
     return ""
@@ -84,7 +85,8 @@ def validate_python_code_blocks(content: str) -> str:
 def delegate_deep_coding(task: str, file_context: str = "", constraints: str = "") -> str:
     """
     Delegate heavy coding, refactoring, and debugging tasks to a specialized coding subagent.
-    Routes to deepseek/deepseek-chat-v3-0324:free with automatic fallback to openrouter/free.
+    Routes to CODING_MODEL (default 'nvidia/nemotron-3-ultra-550b-a55b:free') with automatic fallback to FALLBACK_MODEL.
+    Can be overridden via CODING_MODEL env var (e.g., 'deepseek/deepseek-v4.1-flash').
     """
     system_prompt = (
         "You are an expert software engineer subagent specializing in deep coding, precision refactoring, "
@@ -106,7 +108,7 @@ def delegate_deep_coding(task: str, file_context: str = "", constraints: str = "
         {"role": "user", "content": user_content},
     ]
 
-    result = call_openrouter(messages, DEEP_CODING_PRIMARY)
+    result = call_openrouter(messages, CODING_MODEL)
     return validate_python_code_blocks(result)
 
 
@@ -118,7 +120,8 @@ def delegate_architecture_and_review(
 ) -> str:
     """
     Delegate architectural critique, security audits, and code review to an expert auditor subagent.
-    Routes to nvidia/nemotron-3-ultra-super-49b-a12b:free with automatic fallback to openrouter/free.
+    Routes to REVIEW_MODEL (default 'nvidia/nemotron-3.5-super-vl:free') with automatic fallback to FALLBACK_MODEL.
+    Can be overridden via REVIEW_MODEL env var.
     """
     system_prompt = (
         "You are an elite software architect and security auditor subagent. "
@@ -140,14 +143,15 @@ def delegate_architecture_and_review(
         {"role": "user", "content": user_content},
     ]
 
-    return call_openrouter(messages, REVIEW_PRIMARY)
+    return call_openrouter(messages, REVIEW_MODEL)
 
 
 @mcp.tool()
 def delegate_fast_draft_or_scan(prompt: str, context: str = "") -> str:
     """
     Delegate rapid drafting, summarizing, and large-context scans to a fast preview model.
-    Routes to baidu/ernie-5.5-flash-preview:free with automatic fallback to openrouter/free.
+    Routes to FAST_MODEL (default 'baidu/ernie-5.5-flash-preview:free') with automatic fallback to FALLBACK_MODEL.
+    Can be overridden via FAST_MODEL env var.
     """
     system_prompt = (
         "You are an agile drafting and context scanning subagent. "
@@ -164,7 +168,7 @@ def delegate_fast_draft_or_scan(prompt: str, context: str = "") -> str:
         {"role": "user", "content": user_content},
     ]
 
-    return call_openrouter(messages, DRAFT_PRIMARY)
+    return call_openrouter(messages, FAST_MODEL)
 
 
 if __name__ == "__main__":
