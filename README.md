@@ -4,7 +4,7 @@ Production-ready subagent delegation and anti-hallucination framework for Antigr
 
 ## Architecture
 
-This repository equips Antigravity with a robust subagent delegation workflow and strict verification gates:
+This repository equips Antigravity with a robust subagent delegation workflow, verified anti-slop frontend skills, and strict verification gates:
 
 - **Hydrogen SubAgent Team MCP Server (`mcp/hydrogen_team.py`)**:
   - Built with `FastMCP` and the `openai` Python SDK targeting OpenRouter (`https://openrouter.ai/api/v1`).
@@ -17,6 +17,33 @@ This repository equips Antigravity with a robust subagent delegation workflow an
 - **Anti-Hallucination Gate (`skills/anti-hallucination-gate`) & Rules (`rules/anti-hallucination.md`)**:
   - `verify_code.py` performs AST parsing on Python files and `node --check` on JavaScript files.
   - Zero-tolerance policy against hallucinating tool/test executions and hardcoding secrets.
+
+---
+
+## Real-Dev Website Workflow
+
+Four curated frontend anti-slop skills are installed globally into `~/.gemini/config/skills/`. They load purely on-demand (no `trigger: always_on` context bloat) to guide real-world web development:
+
+```
+┌─────────────────┐     ┌───────────────────────┐     ┌────────────────┐     ┌─────────────┐
+│   impeccable    │ ──> │ design-taste-frontend │ ──> │  anti-ui-slop  │ ──> │  anti-slop  │
+│ Init & Critique │     │ Art Direction & Visual│     │ Real Screens & │     │ Final Gate  │
+│     Polish      │     │      Verification     │     │  Safe Edits    │     │  PASS/FAIL  │
+└─────────────────┘     └───────────────────────┘     └────────────────┘     └─────────────┘
+```
+
+1. **`impeccable` (Init, Critique & Polish)**:
+   - **Role**: Foundations and holistic interface polish.
+   - **When to use**: Initial scaffold, redesigning user journeys, typography scales, contrast/motion tuning, UX copy hierarchy, and creating `DESIGN.md` design system tokens.
+2. **`design-taste-frontend` (Art Direction & Browser Checks)**:
+   - **Role**: High-conviction visual aesthetics inspired by sites like figma.com and x.ai.
+   - **When to use**: Establishing visual tone, editorial layout rhythms (one section per viewport, balanced padding), authentic asset direction, and live visual inspection in the browser.
+3. **`anti-ui-slop` (Real Screens & Component Design Contracts)**:
+   - **Role**: Preventing generic boilerplate and standardizing component states.
+   - **When to use**: Grounding layouts in real web patterns, defining strict component props/state contracts (loading, error, empty, hover, active), and performing surgical component edits without breaking sibling components.
+4. **`anti-slop` (Final Quality Assurance & PASS/FAIL Gate)**:
+   - **Role**: Rigorous pre-flight audit across code, copy, mobile layouts, and human accessibility.
+   - **When to use**: Run before completing any feature or submitting pull requests. Enforces strict checks across `antislop-code` (stripping useless AI comments), `antislop-copywriting` (removing marketing fluff), `antislop-layoutmobile` (responsive overflow prevention), and `antislop-human` (WCAG contrast and keyboard navigation).
 
 ---
 
@@ -52,7 +79,7 @@ source ~/.zshrc
 > **Security Note:** Never commit API keys or `.env` files to this repository. The `.gitignore` file enforces exclusion of sensitive credentials.
 
 ### 2. Run the Installer
-Execute the installation script to install dependencies, copy skills, and configure MCP servers:
+Execute the installation script to install dependencies, copy skills, install curated frontend skills, and configure MCP servers:
 
 ```bash
 chmod +x install.sh

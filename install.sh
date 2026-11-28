@@ -8,7 +8,7 @@ echo "--> Checking and installing Python dependencies (fastmcp, openai)..."
 python3 -m pip install -q fastmcp openai
 
 # 2. Setup skill directories
-echo "--> Copying skills to global and workspace locations..."
+echo "--> Copying core stack skills to global and workspace locations..."
 mkdir -p "$HOME/.gemini/config/skills"
 mkdir -p ".agents/skills"
 mkdir -p ".agents/rules"
@@ -77,5 +77,53 @@ with open(config_path, "w", encoding="utf-8") as f:
 
 print(f"Successfully configured 'hydrogen-subagent-team' in {config_path}")
 EOF
+
+# 6. Optional / Automatic import of curated frontend & anti-slop skills
+echo "--> Installing curated frontend & anti-slop skills (impeccable, taste-skill, anti-slop, anti-ui-slop)..."
+TEMP_IMPORT_DIR="/tmp/design-skills-installer-$$"
+mkdir -p "$TEMP_IMPORT_DIR"
+
+cleanup_temp() {
+  rm -rf "$TEMP_IMPORT_DIR"
+}
+trap cleanup_temp EXIT
+
+(
+  cd "$TEMP_IMPORT_DIR"
+  echo "    Cloning impeccable..."
+  git clone --depth 1 -q https://github.com/pbakaus/impeccable.git impeccable-repo || true
+  if [ -d "impeccable-repo/.gemini/skills/impeccable" ]; then
+    rm -rf "$HOME/.gemini/config/skills/impeccable"
+    cp -R "impeccable-repo/.gemini/skills/impeccable" "$HOME/.gemini/config/skills/"
+  fi
+
+  echo "    Cloning taste-skill..."
+  git clone --depth 1 -q https://github.com/Leonxlnx/taste-skill.git taste-skill-repo || true
+  if [ -d "taste-skill-repo/skills/taste-skill" ]; then
+    rm -rf "$HOME/.gemini/config/skills/design-taste-frontend"
+    cp -R "taste-skill-repo/skills/taste-skill" "$HOME/.gemini/config/skills/design-taste-frontend"
+  fi
+
+  echo "    Cloning anti-slop..."
+  git clone --depth 1 -q https://github.com/miqdadbadjuber/anti-slop.git anti-slop-repo || true
+  if [ -d "anti-slop-repo/skills" ]; then
+    for s in antislop antislop-code antislop-copywriting antislop-human antislop-layoutmobile antislop-ui; do
+      if [ -d "anti-slop-repo/skills/$s" ]; then
+        rm -rf "$HOME/.gemini/config/skills/$s"
+        cp -R "anti-slop-repo/skills/$s" "$HOME/.gemini/config/skills/"
+      fi
+    done
+  fi
+
+  echo "    Cloning anti-ui-slop (sparse)..."
+  git clone --depth 1 -q --filter=blob:none --sparse https://github.com/github/awesome-copilot.git awesome-copilot-repo || true
+  if [ -d "awesome-copilot-repo" ]; then
+    (cd awesome-copilot-repo && git sparse-checkout set skills/anti-ui-slop -q || true)
+    if [ -d "awesome-copilot-repo/skills/anti-ui-slop" ]; then
+      rm -rf "$HOME/.gemini/config/skills/anti-ui-slop"
+      cp -R "awesome-copilot-repo/skills/anti-ui-slop" "$HOME/.gemini/config/skills/"
+    fi
+  fi
+)
 
 echo "=== Installation Completed Successfully! ==="
