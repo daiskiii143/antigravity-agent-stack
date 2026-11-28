@@ -1,59 +1,60 @@
 # Antigravity Agent Stack
 
-Production-ready subagent delegation and anti-hallucination framework for Antigravity, connected to [github.com/daiskiii143/antigravity-agent-stack](https://github.com/daiskiii143/antigravity-agent-stack.git).
-
-## Architecture
-
-This repository equips Antigravity with a robust subagent delegation workflow, verified anti-slop frontend skills, and strict verification gates:
-
-- **Hydrogen SubAgent Team MCP Server (`mcp/hydrogen_team.py`)**:
-  - Built with `FastMCP` and the `openai` Python SDK targeting OpenRouter (`https://openrouter.ai/api/v1`).
-  - Utilizes 100% free OpenRouter models by default with automatic fallback to `openrouter/free`:
-    - `delegate_deep_coding` -> `CODING_MODEL` (default: `nvidia/nemotron-3-ultra-550b-a55b:free`, fallback: `openrouter/free`) for heavy coding, refactoring, and debugging with built-in AST syntax parsing check.
-    - `delegate_architecture_and_review` -> `REVIEW_MODEL` (default: `nvidia/nemotron-3.5-super-vl:free`, fallback: `openrouter/free`) for architecture critique, security, and edge-case auditing.
-    - `delegate_fast_draft_or_scan` -> `FAST_MODEL` (default: `baidu/ernie-5.5-flash-preview:free`, fallback: `openrouter/free`) for rapid drafting and context scans.
-- **Subagent Orchestrator Skill (`skills/subagent-orchestrator`)**:
-  - Directs the coordinator agent to plan file modifications first, delegate focused tasks, request diffs/targeted functions, and audit tricky logic.
-- **Anti-Hallucination Gate (`skills/anti-hallucination-gate`) & Rules (`rules/anti-hallucination.md`)**:
-  - `verify_code.py` performs AST parsing on Python files and `node --check` on JavaScript files.
-  - Zero-tolerance policy against hallucinating tool/test executions and hardcoding secrets.
+Production-ready subagent delegation, smart architecture governance, and anti-hallucination framework for Antigravity, connected to [github.com/daiskiii143/antigravity-agent-stack](https://github.com/daiskiii143/antigravity-agent-stack.git).
 
 ---
 
-## Real-Dev Website Workflow
+## Smart Senior Architect Architecture
 
-Four curated frontend anti-slop skills are installed globally into `~/.gemini/config/skills/`. They load purely on-demand (no `trigger: always_on` context bloat) to guide real-world web development:
+This repository turns Antigravity into a senior software architect across every project on your Mac:
 
 ```
-┌─────────────────┐     ┌───────────────────────┐     ┌────────────────┐     ┌─────────────┐
-│   impeccable    │ ──> │ design-taste-frontend │ ──> │  anti-ui-slop  │ ──> │  anti-slop  │
-│ Init & Critique │     │ Art Direction & Visual│     │ Real Screens & │     │ Final Gate  │
-│     Polish      │     │      Verification     │     │  Safe Edits    │     │  PASS/FAIL  │
-└─────────────────┘     └───────────────────────┘     └────────────────┘     └─────────────┘
+┌────────────────────────────────────────────────────────────────────────────────┐
+│                           ANTIGRAVITY SENIOR ARCHITECT                         │
+├────────────────────────┬─────────────────────────────┬─────────────────────────┤
+│    GOVERNANCE RULES    │     DELEGATION & SWARM      │   PROJECT MEMORY BRAIN  │
+│ 01-architect-mindset   │  HydrogenSubAgentTeam MCP   │  project-brain-init     │
+│ 02-smart-delegation    │  parallel-swarm             │  lesson-learned         │
+│ anti-hallucination     │  subagent-orchestrator      │  templates/GEMINI.md    │
+└────────────────────────┴─────────────────────────────┴─────────────────────────┘
 ```
 
-1. **`impeccable` (Init, Critique & Polish)**:
-   - **Role**: Foundations and holistic interface polish.
-   - **When to use**: Initial scaffold, redesigning user journeys, typography scales, contrast/motion tuning, UX copy hierarchy, and creating `DESIGN.md` design system tokens.
-2. **`design-taste-frontend` (Art Direction & Browser Checks)**:
-   - **Role**: High-conviction visual aesthetics inspired by sites like figma.com and x.ai.
-   - **When to use**: Establishing visual tone, editorial layout rhythms (one section per viewport, balanced padding), authentic asset direction, and live visual inspection in the browser.
-3. **`anti-ui-slop` (Real Screens & Component Design Contracts)**:
-   - **Role**: Preventing generic boilerplate and standardizing component states.
-   - **When to use**: Grounding layouts in real web patterns, defining strict component props/state contracts (loading, error, empty, hover, active), and performing surgical component edits without breaking sibling components.
-4. **`anti-slop` (Final Quality Assurance & PASS/FAIL Gate)**:
-   - **Role**: Rigorous pre-flight audit across code, copy, mobile layouts, and human accessibility.
-   - **When to use**: Run before completing any feature or submitting pull requests. Enforces strict checks across `antislop-code` (stripping useless AI comments), `antislop-copywriting` (removing marketing fluff), `antislop-layoutmobile` (responsive overflow prevention), and `antislop-human` (WCAG contrast and keyboard navigation).
+### 1. Global Governance & Rules (`rules/` -> `~/.gemini/config/rules/`)
+- **`01-architect-mindset.md` (`trigger: always_on`)**: Enforces inspecting target files before editing, outlining brief plans for multi-file edits, zero guessing of paths/APIs/test outputs, and surgical diffs over full rewrites.
+- **`02-smart-delegation.md` (`trigger: model_decision`)**: Offloads heavy code generation (>40 lines) to `delegate_deep_coding`, routes tricky algorithms through `delegate_architecture_and_review`, and validates modified files with `verify_code.py`.
+- **`anti-hallucination.md` (`trigger: always_on`)**: Enforces strict security boundaries, secret protection, and AST syntax parsing.
+
+### 2. Project Memory Brain & Self-Learning
+- **`templates/GEMINI.md`**: Standard project memory scaffold capturing `## Tech Stack`, `## Architecture & Key Paths`, `## Commands`, `## Design Rules`, and `## Lessons Learned (Do Not Repeat)`.
+- **`project-brain-init` skill**: Automatically analyzes package manifests (`package.json`, `pyproject.toml`, `go.mod`), config files, and folder trees to generate a project-tailored `GEMINI.md`.
+- **`lesson-learned` skill**: Run immediately after fixing a tricky bug or agent mistake to append a permanent 1-2 line rule under `## Lessons Learned (Do Not Repeat)` so the mistake is never repeated.
+
+### 3. Parallel Swarm Engine (`parallel-swarm`)
+- Harnesses native `run-workflow` scripting with fast open models (`flash` / `flash_lite`) and workspace isolation (`inherit` for read-only audits, `share` or `branch` for parallel code modifications).
+- Built-in patterns for multi-file code reviews, multi-bug fan-out investigations, and full-site UI audits.
+
+### 4. Hydrogen SubAgent Team MCP Server (`mcp/hydrogen_team.py`)
+- Built on `FastMCP` and `OpenAI` client pointing to OpenRouter (`https://openrouter.ai/api/v1`).
+- Uses 100% free models by default with automatic fallback to `openrouter/free`:
+  - `delegate_deep_coding` -> `CODING_MODEL` (default: `nvidia/nemotron-3-ultra-550b-a55b:free`) with built-in AST syntax validation.
+  - `delegate_architecture_and_review` -> `REVIEW_MODEL` (default: `nvidia/nemotron-3.5-super-vl:free`) for architecture audits.
+  - `delegate_fast_draft_or_scan` -> `FAST_MODEL` (default: `baidu/ernie-5.5-flash-preview:free`) for rapid summaries and large-context scans.
+
+### 5. Real-Dev Website Workflow
+Four curated frontend anti-slop skills load on-demand without context bloat:
+- **`impeccable`**: Init & Critique — design foundations, typography scales, contrast, motion, and UX copy hierarchy.
+- **`design-taste-frontend`**: Art Direction & Browser Checks — visual tone and rhythm inspired by sites like figma.com.
+- **`anti-ui-slop`**: Real Screens & Component Contracts — grounding layouts in real web patterns and state contracts.
+- **`anti-slop`**: Final Gate (PASS/FAIL) — pre-flight verification across code comments, copywriting, mobile layouts, and accessibility.
 
 ---
 
 ## Model Overrides & Upgrades
 
-You can switch models anytime without altering the codebase by setting environment variables in your shell (e.g. `~/.zshrc`).
+Switch models anytime without altering the codebase by setting environment variables in `~/.zshrc`:
 
-### Upgrading to DeepSeek V4.1 Flash
-If you add OpenRouter credits later and wish to use `deepseek/deepseek-v4.1-flash` for deep coding:
 ```bash
+# Optional: upgrade to DeepSeek V4.1 Flash when you have credits
 echo 'export CODING_MODEL="deepseek/deepseek-v4.1-flash"' >> ~/.zshrc
 source ~/.zshrc
 ```
@@ -69,7 +70,7 @@ Supported model override variables:
 ## Getting Started
 
 ### 1. Configure OpenRouter API Key
-Export your `OPENROUTER_API_KEY` in your shell profile (e.g. `~/.zshrc`):
+Export your `OPENROUTER_API_KEY` in `~/.zshrc`:
 
 ```bash
 echo 'export OPENROUTER_API_KEY="your-openrouter-api-key-here"' >> ~/.zshrc
@@ -79,7 +80,7 @@ source ~/.zshrc
 > **Security Note:** Never commit API keys or `.env` files to this repository. The `.gitignore` file enforces exclusion of sensitive credentials.
 
 ### 2. Run the Installer
-Execute the installation script to install dependencies, copy skills, install curated frontend skills, and configure MCP servers:
+Execute the installation script to deploy rules, skills, templates, and configure MCP servers:
 
 ```bash
 chmod +x install.sh
@@ -104,6 +105,6 @@ Push updates to GitHub:
 ```bash
 git status # Ensure no .env or secret files are tracked
 git add .
-git commit -m "feat: initial commit of antigravity-agent-stack"
+git commit -m "feat: smart architect upgrade"
 git push -u origin main
 ```

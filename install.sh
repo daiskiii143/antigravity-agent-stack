@@ -8,27 +8,41 @@ echo "--> Checking and installing Python dependencies (fastmcp, openai)..."
 python3 -m pip install -q fastmcp openai
 
 # 2. Setup skill directories
-echo "--> Copying core stack skills to global and workspace locations..."
+echo "--> Deploying skills to global and workspace locations..."
 mkdir -p "$HOME/.gemini/config/skills"
+mkdir -p "$HOME/.gemini/config/rules"
+mkdir -p "$HOME/.gemini/config/templates"
 mkdir -p ".agents/skills"
 mkdir -p ".agents/rules"
 
-cp -R skills/subagent-orchestrator "$HOME/.gemini/config/skills/"
-cp -R skills/anti-hallucination-gate "$HOME/.gemini/config/skills/"
+for s in subagent-orchestrator anti-hallucination-gate project-brain-init lesson-learned parallel-swarm; do
+  if [ -d "skills/$s" ]; then
+    cp -R "skills/$s" "$HOME/.gemini/config/skills/"
+    cp -R "skills/$s" ".agents/skills/"
+  fi
+done
 
-cp -R skills/subagent-orchestrator ".agents/skills/"
-cp -R skills/anti-hallucination-gate ".agents/skills/"
+# 3. Setup rules (global and workspace)
+echo "--> Deploying rules to global (~/.gemini/config/rules/) and workspace (.agents/rules/)..."
+for r in rules/*.md; do
+  if [ -f "$r" ]; then
+    cp "$r" "$HOME/.gemini/config/rules/"
+    cp "$r" ".agents/rules/"
+  fi
+done
 
-# 3. Setup rules
-echo "--> Copying rules into workspace..."
-cp rules/anti-hallucination.md ".agents/rules/"
+# 4. Setup templates
+echo "--> Deploying project brain templates to ~/.gemini/config/templates/..."
+if [ -d "templates" ]; then
+  cp -R templates/* "$HOME/.gemini/config/templates/"
+fi
 
-# 4. Copy MCP subagent team script
+# 5. Copy MCP subagent team script
 echo "--> Deploying Hydrogen SubAgent Team MCP server..."
 mkdir -p "$HOME/mcp-subagents"
 cp mcp/hydrogen_team.py "$HOME/mcp-subagents/hydrogen_team.py"
 
-# 5. Safely merge MCP configuration in ~/.gemini/config/mcp_config.json
+# 6. Safely merge MCP configuration in ~/.gemini/config/mcp_config.json
 echo "--> Updating MCP configuration in ~/.gemini/config/mcp_config.json..."
 python3 - << 'EOF'
 import json
@@ -78,7 +92,7 @@ with open(config_path, "w", encoding="utf-8") as f:
 print(f"Successfully configured 'hydrogen-subagent-team' in {config_path}")
 EOF
 
-# 6. Optional / Automatic import of curated frontend & anti-slop skills
+# 7. Optional / Automatic import of curated frontend & anti-slop skills
 echo "--> Installing curated frontend & anti-slop skills (impeccable, taste-skill, anti-slop, anti-ui-slop)..."
 TEMP_IMPORT_DIR="/tmp/design-skills-installer-$$"
 mkdir -p "$TEMP_IMPORT_DIR"
@@ -118,7 +132,7 @@ trap cleanup_temp EXIT
   echo "    Cloning anti-ui-slop (sparse)..."
   git clone --depth 1 -q --filter=blob:none --sparse https://github.com/github/awesome-copilot.git awesome-copilot-repo || true
   if [ -d "awesome-copilot-repo" ]; then
-    (cd awesome-copilot-repo && git sparse-checkout set skills/anti-ui-slop -q || true)
+    (cd awesome-copilot-repo && git sparse-checkout set skills/anti-ui-slop || true)
     if [ -d "awesome-copilot-repo/skills/anti-ui-slop" ]; then
       rm -rf "$HOME/.gemini/config/skills/anti-ui-slop"
       cp -R "awesome-copilot-repo/skills/anti-ui-slop" "$HOME/.gemini/config/skills/"
