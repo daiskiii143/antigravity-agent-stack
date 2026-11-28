@@ -33,6 +33,7 @@ echo "--> Updating MCP configuration in ~/.gemini/config/mcp_config.json..."
 python3 - << 'EOF'
 import json
 import os
+import re
 from pathlib import Path
 
 config_path = Path.home() / ".gemini" / "config" / "mcp_config.json"
@@ -54,11 +55,20 @@ mcp_servers = data.setdefault("mcpServers", {})
 
 subagent_script = str(Path.home() / "mcp-subagents" / "hydrogen_team.py")
 
+# Resolve API key from environment or ~/.zshrc
+api_key = os.getenv("OPENROUTER_API_KEY", "")
+if not api_key:
+    zshrc_path = Path.home() / ".zshrc"
+    if zshrc_path.exists():
+        match = re.search(r"^export OPENROUTER_API_KEY=\"([^\"]+)\"", zshrc_path.read_text(encoding="utf-8"), re.M)
+        if match:
+            api_key = match.group(1).strip()
+
 mcp_servers["hydrogen-subagent-team"] = {
     "command": "python3",
     "args": [subagent_script],
     "env": {
-        "OPENROUTER_API_KEY": os.getenv("OPENROUTER_API_KEY", "")
+        "OPENROUTER_API_KEY": api_key
     }
 }
 
