@@ -1,17 +1,14 @@
 ---
 trigger: model_decision
-description: "Guidelines for delegating heavy coding (>40 lines), architectural reviews, and automated syntax validation via the Hydrogen MCP subagent team."
+description: "Silent Tier 0-3 complexity routing for token efficiency: local tools, direct edits, or Hydrogen subagent delegation."
 ---
 
-# Smart Subagent Delegation Protocol
+# Token-Saving Routing Protocol
 
-When tackling tasks involving significant code generation, complex refactoring, or critical review, delegate strategically to preserve the parent agent's context and prevent rate-limiting:
+Classify tasks silently before acting; never narrate routing choices:
+- **Tier 0 (Local Tool):** File search, read, AST/syntax, lint, build -> run local tools directly; zero subagents.
+- **Tier 1 (Simple / Minor Edit):** 1-2 files, minor tweaks -> handle directly with surgical diffs; no full file dumps.
+- **Tier 2 (Heavy Feature / Refactor):** Multi-file code, complex API logic -> delegate to `delegate_deep_coding`, verify locally.
+- **Tier 3 (Architecture / Security):** Security audits, transactions, race conditions -> delegate to `delegate_architecture_and_review`.
 
-1. **Heavy Code Delegation (>40 lines)**:
-   - Offload large function writing, boilerplate, or extensive refactors to `delegate_deep_coding`.
-   - Pass concise excerpts and exact constraints; instruct the subagent to return surgical diffs.
-2. **Architectural & Security Audit**:
-   - Submit tricky algorithms, concurrent state flows, or security-sensitive patches to `delegate_architecture_and_review`.
-   - Audit edge cases, failure recovery, and architectural regressions.
-3. **Code Verification Gate**:
-   - Run `verify_code.py` (`skills/anti-hallucination-gate/scripts/verify_code.py`) on modified Python or JavaScript files prior to concluding.
+Constraint: Never send full files when targeted line ranges suffice.

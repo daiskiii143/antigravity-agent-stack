@@ -1,40 +1,33 @@
 ---
 name: subagent-orchestrator
-description: Coordinate quota-aware parallel subagents for heavy coding, architectural critique, and fast drafting via the Hydrogen SubAgent Team MCP server.
+description: Coordinate quota-aware parallel subagents using a Tier 0-3 complexity matrix to minimize token usage across coding, review, and drafting tasks.
 ---
 
 # Subagent Orchestrator Protocol
 
-Use this skill when facing tasks requiring heavy code generation, refactoring, comprehensive architecture reviews, or processing large codebases.
+Use this skill to determine when and how to delegate tasks to the `HydrogenSubAgentTeam` MCP tools using a strict token-saving complexity routing matrix.
 
-## Role & Architecture
+## Tier 0–3 Complexity Routing Matrix
 
-The lead agent functions as the **Coordinator / Architect**. You do not waste main-agent context windows on repetitive or massive boilerplate generation. Instead, you delegate specialized tasks to the `HydrogenSubAgentTeam` MCP tools:
+| Tier | Task Type | Execution Strategy | Target Tool / Model | Token Budget Rule |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 0** | Searches, file reads, syntax checks, lint, build | **Zero-LLM Local** | Local CLI / workspace tools (`read_file`, `run_command`) | Zero LLM tokens. Never call subagents. |
+| **Tier 1** | Minor bug fixes, copy edits, 1–2 file adjustments | **Direct Main Agent** | Main agent with surgical diffs | Read only relevant line ranges; never dump whole files. |
+| **Tier 2** | Multi-file features, complex API routes, refactoring | **Delegated Implementation** | `delegate_deep_coding` (OpenRouter free tier) | Pass only interface signatures and exact constraints. Subagent returns concise diffs. |
+| **Tier 3** | Security audits, concurrency/race conditions, DB transactions | **Delegated Audit / Review** | `delegate_architecture_and_review` (OpenRouter free tier) | Pass focused code excerpts and goal. Subagent returns high-signal critique. |
 
-1. **`delegate_deep_coding`**
-   - **Primary Model**: `deepseek/deepseek-chat-v3-0324:free` (Fallback: `openrouter/free`)
-   - **When to use**: Complex implementation, bug fixes, algorithmic coding, multi-function refactors.
-   - **Protocol**: Provide explicit tasks, constraints, and relevant excerpt context. Instruct the subagent to return concise diffs or changed functions rather than rewriting whole files. Built-in AST syntax verification ensures returned Python code is structurally valid.
+*(For large-context scans, log parsing, or rapid drafting, use `delegate_fast_draft_or_scan`.)*
 
-2. **`delegate_architecture_and_review`**
-   - **Primary Model**: `nvidia/nemotron-3-ultra-super-49b-a12b:free` (Fallback: `openrouter/free`)
-   - **When to use**: Reviewing plans, inspecting tricky logic, checking security boundaries, catching race conditions and edge cases.
-   - **Protocol**: Pass the implementation or plan alongside the goal. Ask for strict audits focusing on security, performance, and correctness.
+## Strict Token-Budget Rules
 
-3. **`delegate_fast_draft_or_scan`**
-   - **Primary Model**: `baidu/ernie-5.5-flash-preview:free` (Fallback: `openrouter/free`)
-   - **When to use**: Fast drafting of docs, scanning large logs, exploratory analysis, summarizing interface signatures.
-
-## Step-by-Step Workflow
-
-1. **Plan Affected Files First**:
-   - List the specific files that need modification.
-   - Extract only the interfaces and functions that the subagent needs to see. Do not dump entire repos into context.
-2. **Delegate Focused Units**:
-   - Call `delegate_deep_coding` for concrete implementation work.
-   - Request targeted diffs or isolated functions to preserve context tokens.
-3. **Audit Tricky Logic**:
-   - When modifying security-critical logic, state machines, or concurrent routines, submit the diff to `delegate_architecture_and_review`.
-4. **Integrate & Verify Locally**:
-   - Apply edits into the workspace.
-   - Run the anti-hallucination verification scripts before presenting results.
+1. **Targeted Line Slices Only**:
+   - Never feed entire multi-hundred-line files to subagents. Pass only the affected function signatures, interfaces, and minimal surrounding lines.
+2. **Concise Subagent Prompts**:
+   - Provide direct task descriptions and explicit constraints. Avoid conversational preamble.
+   - Instruct subagents to reply strictly with unified diffs or replacement functions.
+3. **Silent Routing**:
+   - Execute routing decisions silently without narrating which tier or model was chosen unless explicitly requested.
+4. **No Redundant Retries**:
+   - If a subagent request fails or hits rate limits, let the built-in `openrouter/free` fallback resolve it. Do not spam duplicate requests.
+5. **Local Verification Gate**:
+   - Once diffs are applied locally, run `verify_code.py` to confirm syntax before declaring complete.
