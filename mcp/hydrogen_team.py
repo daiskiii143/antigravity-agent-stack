@@ -22,8 +22,15 @@ FAST_MODEL = os.getenv("FAST_MODEL", "baidu/ernie-5.5-flash-preview:free")
 
 
 def get_client() -> OpenAI:
-    """Read OPENROUTER_API_KEY from environment and construct the OpenAI client."""
+    """Read OPENROUTER_API_KEY from environment or ~/.zshrc and construct the OpenAI client."""
     api_key = os.getenv("OPENROUTER_API_KEY")
+    if not api_key:
+        zshrc_path = os.path.expanduser("~/.zshrc")
+        if os.path.exists(zshrc_path):
+            with open(zshrc_path, "r", encoding="utf-8") as f:
+                match = re.search(r"^export OPENROUTER_API_KEY=[\"']?([^\"'\n]+)", f.read(), re.MULTILINE)
+                if match:
+                    api_key = match.group(1).strip()
     if not api_key:
         raise ValueError(
             "OPENROUTER_API_KEY environment variable is not set. "
